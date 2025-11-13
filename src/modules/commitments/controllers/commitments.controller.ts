@@ -33,11 +33,15 @@ export class CommitmentsController {
   ) {
     const pageNumber = page ? parseInt(page, 10) : 1;
     const pageSizeNumber = pageSize ? parseInt(pageSize, 10) : 10;
-    return this.commitmentsService.getAllCommitments(pageNumber, pageSizeNumber, { 
-      title,
-      startDate,
-      endDate,
-    });
+    return this.commitmentsService.getAllCommitments(
+      pageNumber,
+      pageSizeNumber,
+      {
+        title,
+        startDate,
+        endDate,
+      },
+    );
   }
 
   @Get('getCommitment/:id')
@@ -45,7 +49,7 @@ export class CommitmentsController {
     return this.commitmentsService.getCommitmentById(id);
   }
 
-  @Put('updateCommitment/:id')  
+  @Put('updateCommitment/:id')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateCommitmentDto: Partial<CreateCommitmentDto>,
@@ -58,4 +62,3 @@ export class CommitmentsController {
     return this.commitmentsService.deleteCommitment(id);
   }
 }
-

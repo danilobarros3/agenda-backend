@@ -12,7 +12,9 @@ export class CommitmentsService {
         data: {
           title: createCommitmentDto.title,
           description: createCommitmentDto.description,
-          dateTime: createCommitmentDto.dateTime ? new Date(createCommitmentDto.dateTime) : new Date(),
+          dateTime: createCommitmentDto.dateTime
+            ? new Date(createCommitmentDto.dateTime)
+            : new Date(),
         },
       });
       return { message: 'Compromisso criado com sucesso!' };
@@ -23,7 +25,7 @@ export class CommitmentsService {
       throw new Error('Erro desconhecido ao criar compromisso');
     }
   }
-  
+
   async getAllCommitments(
     page: number = 1,
     pageSize: number = 10,
@@ -31,7 +33,7 @@ export class CommitmentsService {
       title?: string;
       startDate?: string;
       endDate?: string;
-    }
+    },
   ) {
     try {
       const skip = (page - 1) * Number(pageSize);
@@ -91,7 +93,10 @@ export class CommitmentsService {
     }
   }
 
-  async updateCommitment(id: number, updateCommitmentDto: Partial<CreateCommitmentDto>) {
+  async updateCommitment(
+    id: number,
+    updateCommitmentDto: Partial<CreateCommitmentDto>,
+  ) {
     try {
       const existingCommitment = await this.prisma.commitment.findUnique({
         where: { id },
@@ -104,7 +109,9 @@ export class CommitmentsService {
       await this.prisma.commitment.update({
         where: { id },
         data: {
-          ...(updateCommitmentDto.title && { title: updateCommitmentDto.title }),
+          ...(updateCommitmentDto.title && {
+            title: updateCommitmentDto.title,
+          }),
           ...(updateCommitmentDto.description !== undefined && {
             description: updateCommitmentDto.description,
           }),
@@ -144,4 +151,3 @@ export class CommitmentsService {
     }
   }
 }
-
