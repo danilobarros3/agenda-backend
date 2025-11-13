@@ -1,0 +1,20 @@
+services:
+  db:
+    image: mysql:8
+    container_name: agenda-backend-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: agenda-backend
+    ports:
+      - '3307:3306'
+    volumes:
+      - agenda-backend-data:/var/lib/mysql
+    networks:
+      - agenda-backend-network
+
+volumes:
+  agenda-backend-data:
+
+networks:
+  agenda-backend-network:
+    driver: bridge
