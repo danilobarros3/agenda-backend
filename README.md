@@ -76,9 +76,10 @@ O servidor estará rodando em `http://localhost:3334`
 ## 📡 Estrutura da API
 
 ### Base URL
-```
 
 http://localhost:3334
+
+```
 
 ````
 
@@ -229,4 +230,4 @@ agenda-backend/
 
 ## 👤 Autor
 
-Desenvolvido por Danilo Barros
+Danilo Barros
