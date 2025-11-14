@@ -338,12 +338,30 @@ agenda-backend/
 
 ## 📝 Modelo de Dados
 
+### User
+
+- `id` (Int) - Identificador único (auto-incremento)
+- `name` (String) - Nome do usuário (obrigatório)
+- `email` (String) - E-mail do usuário (obrigatório, único)
+- `password` (String) - Senha do usuário (obrigatório, criptografado)
+- `createdAt` (DateTime) - Data de criação (automático)
+- `updatedAt` (DateTime) - Data de atualização (automático)
+
+### TokenAuth
+
+- `id` (Int) - Identificador único (auto-incremento)
+- `token` (String) - Token JWT (obrigatório, único)
+- `userId` (Int) - ID do usuário associado (obrigatório, chave estrangeira)
+- `createdAt` (DateTime) - Data de criação (automático)
+- `expiresAt` (DateTime) - Data de expiração do token (obrigatório)
+
 ### Commitment
 
 - `id` (Int) - Identificador único (auto-incremento)
 - `title` (String) - Título do compromisso (obrigatório)
 - `description` (String?) - Descrição do compromisso (opcional)
 - `dateTime` (DateTime) - Data e hora do compromisso (obrigatório)
+- `userId` (Int) - ID do usuário proprietário (obrigatório, chave estrangeira)
 - `createdAt` (DateTime) - Data de criação (automático)
 - `updatedAt` (DateTime) - Data de atualização (automático)
 
