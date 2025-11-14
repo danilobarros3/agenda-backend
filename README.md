@@ -136,9 +136,6 @@ Content-Type: application/json
 **Validações:**
 - Os campos `email` e `password` são obrigatórios
 - **Validação de credenciais**: O sistema verifica se o e-mail existe no banco de dados e se a senha informada corresponde à senha cadastrada
-- **Proteção de segurança**: Para evitar que atacantes descubram quais e-mails estão cadastrados, o sistema retorna a mesma mensagem genérica `"Credenciais inválidas"` tanto quando:
-  - O e-mail não existe no sistema
-  - O e-mail existe mas a senha está incorreta
 
 **Resposta de Sucesso:**
 ```json
