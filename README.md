@@ -38,7 +38,10 @@ npm install
 ```env
 DATABASE_URL=""
 PORT=3334
+JWT_SECRET="seu-secret-jwt-aqui"
 ```
+
+**Importante:** O `JWT_SECRET` é obrigatório para a autenticação funcionar. Use uma string segura e aleatória.
 
 ## 🗄️ Configuração do Banco de Dados
 
@@ -72,22 +75,110 @@ npm run start:dev
 
 O servidor estará rodando em `http://localhost:3334`
 
+## 🔐 Autenticação
+
+O sistema possui autenticação JWT implementada com as seguintes funcionalidades:
+
+- **Login**: Autenticação de usuário
+- **Logout**: Encerramento de sessão
+- **Criar Conta**: Registro de novos usuários
+
+**Importante sobre Compromissos:**
+- Ao criar um compromisso, ele fica associado exclusivamente ao usuário autenticado
+- O sistema identifica o usuário através do token JWT enviado na requisição
+- Cada usuário só visualiza e gerencia seus próprios compromissos
+
+### Endpoints de Autenticação
+
+#### 1. Criar Conta
+```http
+POST /users/createUser
+Content-Type: application/json
+
+{
+  "email": "danilo@gmail.com",
+  "password": "senha123",
+  "name": "Danilo Barros"
+}
 ```
+
+**Validações:**
+- Todos os campos (`email`, `password`, `name`) são obrigatórios
+- A senha deve ter pelo menos 6 caracteres
+- **Não é permitido criar usuário com e-mail já cadastrado** - Se tentar cadastrar um e-mail que já existe no sistema, será retornado erro `409 Conflict` com a mensagem: `"E-mail já cadastrado"`
+
+**Resposta de Sucesso:**
+```json
+{
+  "message": "Conta criada com sucesso!"
+}
+```
+
+**Resposta de Erro (E-mail já cadastrado):**
+```json
+{
+  "statusCode": 409,
+  "message": "E-mail já cadastrado"
+}
+```
+
+#### 2. Login
+```http
+POST /auth/login
+Content-Type: application/json
+
+{
+  "email": "danilo@gmail.com",
+  "password": "senha123"
+}
+```
+
+**Validações:**
+- Os campos `email` e `password` são obrigatórios
+- **Validação de credenciais**: O sistema verifica se o e-mail existe no banco de dados e se a senha informada corresponde à senha cadastrada
+- **Proteção de segurança**: Para evitar que atacantes descubram quais e-mails estão cadastrados, o sistema retorna a mesma mensagem genérica `"Credenciais inválidas"` tanto quando:
+  - O e-mail não existe no sistema
+  - O e-mail existe mas a senha está incorreta
+
+**Resposta de Sucesso:**
+```json
+{
+  "access_token": "token-jwt-aqui",
+  "user": {
+    "id": "1",
+    "name": "Danilo Barros"
+  }
+}
+```
+
+**Resposta de Erro (Credenciais inválidas):**
+```json
+{
+  "statusCode": 401,
+  "message": "Credenciais inválidas"
+}
+```
+
+#### 3. Logout
+```http
+POST /auth/logout
+Authorization: Bearer {token}
+```
+
 ## 📡 Estrutura da API
 
 ### Base URL
 
 http://localhost:3334
 
-```
+### Endpoints de Compromissos
 
-````
-
-### Endpoints
+**Nota:** Todos os endpoints de compromissos requerem autenticação via token JWT no header `Authorization: Bearer {token}`
 
 #### 1. Criar Compromisso
 ```http
 POST /commitments/createCommitment
+Authorization: Bearer {token}
 Content-Type: application/json
 
 {
@@ -95,7 +186,9 @@ Content-Type: application/json
   "description": "Discussão sobre o projeto",
   "dateTime": "2024-12-25T10:00:00.000Z"
 }
-````
+```
+
+**Nota:** O compromisso será automaticamente associado ao usuário autenticado através do token JWT.
 
 **Resposta:**
 
@@ -109,7 +202,10 @@ Content-Type: application/json
 
 ```http
 GET /commitments/getCommitments?page=1&pageSize=10&title=reunião&startDate=2024-01-01&endDate=2024-12-31
+Authorization: Bearer {token}
 ```
+
+**Nota:** Retorna apenas os compromissos do usuário autenticado.
 
 **Parâmetros de Query (opcionais):**
 
@@ -143,7 +239,10 @@ GET /commitments/getCommitments?page=1&pageSize=10&title=reunião&startDate=2024
 
 ```http
 GET /commitments/getCommitment/:id
+Authorization: Bearer {token}
 ```
+
+**Nota:** Só retorna o compromisso se ele pertencer ao usuário autenticado.
 
 **Resposta:**
 
@@ -162,6 +261,7 @@ GET /commitments/getCommitment/:id
 
 ```http
 PUT /commitments/updateCommitment/:id
+Authorization: Bearer {token}
 Content-Type: application/json
 
 {
@@ -170,6 +270,8 @@ Content-Type: application/json
   "dateTime": "2024-12-26T14:00:00.000Z"
 }
 ```
+
+**Nota:** Só é possível atualizar compromissos que pertencem ao usuário autenticado.
 
 **Resposta:**
 
@@ -183,7 +285,10 @@ Content-Type: application/json
 
 ```http
 DELETE /commitments/deleteCommitment/:id
+Authorization: Bearer {token}
 ```
+
+**Nota:** Só é possível deletar compromissos que pertencem ao usuário autenticado.
 
 **Resposta:**
 
@@ -199,6 +304,20 @@ DELETE /commitments/deleteCommitment/:id
 agenda-backend/
 ├── src/
 │   ├── modules/
+│   │   ├── auth/
+│   │   │   ├── controllers/
+│   │   │   │   └── auth.controller.ts
+│   │   │   ├── services/
+│   │   │   │   └── auth.service.ts
+│   │   │   ├── guards/
+│   │   │   │   └── jwt.guards.ts
+│   │   │   └── strategies/
+│   │   │       └── jwt.strategy.ts
+│   │   ├── users/
+│   │   │   ├── controllers/
+│   │   │   │   └── users.controller.ts
+│   │   │   └── services/
+│   │   │       └── users.service.ts
 │   │   └── commitments/
 │   │       ├── controllers/
 │   │       │   └── commitments.controller.ts

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { CreateCommitmentDto } from '../types/types';
 
@@ -6,7 +6,7 @@ import { CreateCommitmentDto } from '../types/types';
 export class CommitmentsService {
   constructor(private prisma: PrismaService) {}
 
-  async createCommitment(createCommitmentDto: CreateCommitmentDto) {
+  async createCommitment(createCommitmentDto: CreateCommitmentDto, userId: number) {
     try {
       await this.prisma.commitment.create({
         data: {
@@ -15,6 +15,7 @@ export class CommitmentsService {
           dateTime: createCommitmentDto.dateTime
             ? new Date(createCommitmentDto.dateTime)
             : new Date(),
+          userId: userId,
         },
       });
       return { message: 'Compromisso criado com sucesso!' };
@@ -27,6 +28,7 @@ export class CommitmentsService {
   }
 
   async getAllCommitments(
+    userId: number,
     page: number = 1,
     pageSize: number = 10,
     filters?: {
@@ -38,6 +40,7 @@ export class CommitmentsService {
     try {
       const skip = (page - 1) * Number(pageSize);
       const where: any = {
+        userId: userId,
         ...(filters?.title && { title: { contains: filters.title } }),
       };
 
@@ -76,16 +79,22 @@ export class CommitmentsService {
     }
   }
 
-  async getCommitmentById(id: number) {
+  async getCommitmentById(id: number, userId: number) {
     try {
       const commitment = await this.prisma.commitment.findUnique({
         where: { id },
       });
       if (!commitment) {
-        throw new Error('Compromisso não encontrado');
+        throw new NotFoundException('Compromisso não encontrado');
+      }
+      if (commitment.userId !== userId) {
+        throw new ForbiddenException('Você não tem permissão para acessar este compromisso');
       }
       return commitment;
     } catch (error) {
+      if (error instanceof NotFoundException || error instanceof ForbiddenException) {
+        throw error;
+      }
       if (error instanceof Error) {
         throw new Error(`Erro ao buscar compromisso: ${error.message}`);
       }
@@ -96,6 +105,7 @@ export class CommitmentsService {
   async updateCommitment(
     id: number,
     updateCommitmentDto: Partial<CreateCommitmentDto>,
+    userId: number,
   ) {
     try {
       const existingCommitment = await this.prisma.commitment.findUnique({
@@ -103,7 +113,11 @@ export class CommitmentsService {
       });
 
       if (!existingCommitment) {
-        throw new Error('Compromisso não encontrado');
+        throw new NotFoundException('Compromisso não encontrado');
+      }
+
+      if (existingCommitment.userId !== userId) {
+        throw new ForbiddenException('Você não tem permissão para atualizar este compromisso');
       }
 
       await this.prisma.commitment.update({
@@ -122,21 +136,28 @@ export class CommitmentsService {
       });
       return { message: 'Compromisso atualizado com sucesso!' };
     } catch (error) {
+      if (error instanceof NotFoundException || error instanceof ForbiddenException) {
+        throw error;
+      }
       if (error instanceof Error) {
         throw error;
       }
-      throw new Error('Erro desconhecido ao atualizar compromisso');
+      throw new Error('Erro ao atualizar compromisso');
     }
   }
 
-  async deleteCommitment(id: number) {
+  async deleteCommitment(id: number, userId: number) {
     try {
       const existingCommitment = await this.prisma.commitment.findUnique({
         where: { id },
       });
 
       if (!existingCommitment) {
-        throw new Error('Compromisso não encontrado');
+        throw new NotFoundException('Compromisso não encontrado');
+      }
+
+      if (existingCommitment.userId !== userId) {
+        throw new ForbiddenException('Você não tem permissão para deletar este compromisso');
       }
 
       await this.prisma.commitment.delete({
@@ -144,10 +165,13 @@ export class CommitmentsService {
       });
       return { message: 'Compromisso deletado com sucesso!' };
     } catch (error) {
+      if (error instanceof NotFoundException || error instanceof ForbiddenException) {
+        throw error;
+      }
       if (error instanceof Error) {
         throw error;
       }
-      throw new Error('Erro desconhecido ao deletar compromisso');
+      throw new Error('Erro ao deletar compromisso');
     }
   }
 }
